@@ -1,440 +1,1185 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QCRA v5.0 — Sovereign Defense & Stealth Messenger</title>
-    <meta name="description" content="Post-Quantum, Self-Healing, Autonomous Defense. The system that fights, repairs, and survives alone.">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <title>QCRA v5.0 — Sovereign Defense System</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700;800&display=swap"
+        rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
-        *{margin:0;padding:0;box-sizing:border-box}
-        :root{
-            --bg:#030305;--surface:rgba(10,10,18,0.85);--border:rgba(255,255,255,0.04);
-            --red:#ff2a2a;--cyan:#00e5ff;--green:#00ff88;--amber:#ffb800;--purple:#a855f7;--blue:#3b82f6;
-            --text:#e8e8ec;--text2:#7a7a8e;--text3:#3a3a4e;
-            --mono:'JetBrains Mono',monospace;--sans:'Inter',sans-serif;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-        html{scroll-behavior:smooth}
-        body{background:var(--bg);color:var(--text);font-family:var(--sans);overflow-x:hidden}
-        .mono{font-family:var(--mono)}
 
-        /* ═══ 3D HERO CANVAS ═══ */
-        #hero-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
-        
-        /* ═══ SCANLINE ═══ */
-        .scanline{position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px);z-index:999;pointer-events:none}
+        :root {
+            --bg: #050508;
+            --surface: rgba(15, 15, 20, 0.6);
+            --border: rgba(255, 255, 255, 0.08);
+            --red: #ff2a4d;
+            --cyan: #00f0ff;
+            --green: #00ff88;
+            --purple: #b026ff;
+            --amber: #ffb800;
+            --text-main: #ffffff;
+            --text-dim: #888899;
+            --font-sans: 'Space Grotesk', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
 
-        /* ═══ NAV ═══ */
-        nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:16px 40px;background:rgba(3,3,5,0.8);backdrop-filter:blur(30px);border-bottom:1px solid var(--border)}
-        .nav-logo{font-family:var(--mono);font-weight:800;font-size:18px;letter-spacing:-0.5px}
-        .nav-logo span{color:var(--red)}
-        .nav-sub{font-size:8px;color:var(--text3);letter-spacing:0.4em;text-transform:uppercase;font-family:var(--mono)}
-        .nav-pills{display:flex;gap:16px}
-        .nav-pill{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:0.1em;padding:4px 10px;border:1px solid var(--border);text-transform:uppercase;transition:0.3s}
-        .nav-pill:hover{border-color:rgba(255,255,255,0.15);color:var(--text2)}
-        .nav-live{display:flex;align-items:center;gap:6px}
-        .nav-live::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.5s infinite}
-        @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            overflow-x: hidden;
+        }
 
-        /* ═══ HERO ═══ */
-        .hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 24px 80px}
-        .hero-badge{font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:1.5em;text-transform:uppercase;margin-bottom:32px;animation:fadeUp 1s 0.2s both}
-        .hero h1{font-size:clamp(60px,12vw,140px);font-weight:900;line-height:0.85;letter-spacing:-0.04em;margin-bottom:24px;animation:fadeUp 1s 0.4s both}
-        .hero h1 .outline{-webkit-text-stroke:1.5px var(--text);color:transparent}
-        .hero-sub{font-size:clamp(14px,2vw,22px);color:var(--text2);font-weight:300;max-width:700px;margin:0 auto 48px;line-height:1.6;animation:fadeUp 1s 0.6s both}
-        .hero-sub strong{color:var(--text);font-weight:600}
-        .hero-line{width:min(80%,500px);height:1px;background:linear-gradient(90deg,transparent,var(--red),transparent);margin-bottom:48px;animation:fadeUp 1s 0.7s both}
-        
-        .hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:640px;width:100%;animation:fadeUp 1s 0.8s both}
-        .hero-stat{background:var(--surface);border:1px solid var(--border);padding:16px 12px;backdrop-filter:blur(20px)}
-        .hero-stat .label{font-family:var(--mono);font-size:8px;color:var(--text3);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:6px}
-        .hero-stat .value{font-family:var(--mono);font-size:24px;font-weight:700}
+        /* 3D Background */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            opacity: 0.6;
+        }
 
-        .scroll-indicator{position:absolute;bottom:32px;display:flex;flex-direction:column;align-items:center;gap:8px;animation:fadeUp 1s 1s both}
-        .scroll-indicator .line{width:1px;height:48px;background:var(--text3);position:relative;overflow:hidden}
-        .scroll-indicator .line::after{content:'';position:absolute;top:-100%;width:100%;height:50%;background:var(--red);animation:scrollPulse 2s infinite}
-        @keyframes scrollPulse{0%{top:-50%}100%{top:100%}}
-        .scroll-indicator span{font-family:var(--mono);font-size:7px;color:var(--text3);letter-spacing:0.5em}
+        /* Scanlines */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.1));
+            background-size: 100% 4px;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0.3;
+        }
 
-        @keyframes fadeUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
 
-        /* ═══ SECTIONS ═══ */
-        section{position:relative;z-index:1;padding:160px 24px;max-width:1200px;margin:0 auto}
-        .section-label{font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:1em;text-transform:uppercase;margin-bottom:16px}
-        .section-title{font-size:clamp(36px,6vw,64px);font-weight:800;line-height:1.05;letter-spacing:-0.03em;margin-bottom:24px}
-        .section-desc{color:var(--text2);font-size:18px;line-height:1.7;max-width:600px;font-weight:300}
+        /* Nav */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 24px 0;
+            background: linear-gradient(to bottom, rgba(5, 5, 8, 0.9), rgba(5, 5, 8, 0));
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
 
-        /* ═══ PILLAR GRID ═══ */
-        .pillars-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:2px;margin-top:64px}
-        .pillar{background:var(--surface);border:1px solid var(--border);padding:32px 28px;transition:all 0.4s;position:relative;overflow:hidden;backdrop-filter:blur(20px)}
-        .pillar::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;transform:scaleX(0);transition:transform 0.4s;transform-origin:left}
-        .pillar:hover{border-color:rgba(255,255,255,0.08);transform:translateY(-4px)}
-        .pillar:hover::before{transform:scaleX(1)}
-        .pillar:nth-child(1)::before{background:var(--cyan)}
-        .pillar:nth-child(2)::before{background:var(--red)}
-        .pillar:nth-child(3)::before{background:var(--green)}
-        .pillar:nth-child(4)::before{background:var(--purple)}
-        .pillar:nth-child(5)::before{background:var(--red)}
-        .pillar:nth-child(6)::before{background:var(--amber)}
-        .pillar:nth-child(7)::before{background:var(--purple)}
-        .pillar-num{font-family:var(--mono);font-size:11px;font-weight:700;margin-bottom:16px;letter-spacing:0.2em}
-        .pillar h3{font-size:22px;font-weight:700;margin-bottom:10px;line-height:1.2}
-        .pillar p{color:var(--text3);font-size:13px;line-height:1.6;margin-bottom:16px}
-        .pillar-tags{display:flex;flex-wrap:wrap;gap:4px}
-        .pillar-tag{font-family:var(--mono);font-size:8px;padding:3px 8px;background:rgba(255,255,255,0.03);border:1px solid var(--border);color:var(--text3);letter-spacing:0.1em}
+        .nav-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
 
-        /* ═══ 3D ARCHITECTURE DIAGRAM ═══ */
-        .arch-container{margin-top:80px;perspective:1000px}
-        .arch-ring{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;transform:rotateX(8deg);transition:transform 0.6s}
-        .arch-ring:hover{transform:rotateX(0deg)}
-        .arch-node{width:140px;height:140px;background:var(--surface);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:all 0.4s;backdrop-filter:blur(20px)}
-        .arch-node:hover{transform:translateZ(30px) scale(1.08);border-color:rgba(255,255,255,0.12);box-shadow:0 20px 60px rgba(0,0,0,0.5)}
-        .arch-icon{font-size:28px;margin-bottom:8px}
-        .arch-name{font-family:var(--mono);font-size:9px;color:var(--text2);letter-spacing:0.1em;text-transform:uppercase}
-        .arch-status{font-family:var(--mono);font-size:8px;color:var(--green);margin-top:4px}
+        .logo {
+            font-family: var(--font-mono);
+            font-weight: 800;
+            font-size: 24px;
+            letter-spacing: -1px;
+            color: var(--text-main);
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+        }
 
-        /* ═══ LIVE OVERSEER TERMINAL ═══ */
-        .terminal{background:rgba(5,5,10,0.95);border:1px solid rgba(255,42,42,0.15);margin-top:80px;overflow:hidden}
-        .terminal-header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,0.04);background:rgba(255,42,42,0.03)}
-        .terminal-title{font-family:var(--mono);font-size:11px;color:var(--red);letter-spacing:0.2em;display:flex;align-items:center;gap:8px}
-        .terminal-title::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--red);animation:blink 1s infinite}
-        .terminal-btn{font-family:var(--mono);font-size:10px;background:rgba(255,42,42,0.1);border:1px solid rgba(255,42,42,0.25);color:var(--red);padding:6px 16px;cursor:pointer;letter-spacing:0.15em;transition:all 0.3s}
-        .terminal-btn:hover{background:rgba(255,42,42,0.2);transform:scale(1.02)}
-        .terminal-btn:disabled{opacity:0.4;cursor:not-allowed}
-        .terminal-body{padding:16px 20px;max-height:340px;overflow-y:auto;font-family:var(--mono);font-size:11px;line-height:1.8}
-        .terminal-body div{animation:termLine 0.3s ease-out}
-        @keyframes termLine{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+        .logo span {
+            color: var(--cyan);
+        }
 
-        /* ═══ TECH STACK ═══ */
-        .tech-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:2px;margin-top:48px}
-        .tech-item{background:var(--surface);border:1px solid var(--border);padding:20px;display:flex;align-items:center;gap:12px;transition:all 0.3s}
-        .tech-item:hover{border-color:rgba(255,255,255,0.08)}
-        .tech-icon{font-size:24px}
-        .tech-info .tech-name{font-size:13px;font-weight:600;margin-bottom:2px}
-        .tech-info .tech-desc{font-family:var(--mono);font-size:9px;color:var(--text3)}
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: var(--green);
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            padding: 8px 16px;
+            border-radius: 4px;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.1);
+        }
 
-        /* ═══ FOOTER ═══ */
-        footer{position:relative;z-index:1;text-align:center;padding:120px 24px;border-top:1px solid var(--border)}
-        footer h2{font-size:clamp(40px,8vw,80px);font-weight:900;letter-spacing:-0.04em;margin-bottom:16px}
-        footer .red{color:var(--red);text-shadow:0 0 40px rgba(255,42,42,0.4)}
-        footer p{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:0.8em;text-transform:uppercase;margin-bottom:32px}
-        .footer-meta{display:flex;justify-content:center;gap:32px;font-family:var(--mono);font-size:8px;color:var(--text3)}
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--green);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
 
-        /* ═══ RESPONSIVE ═══ */
-        @media(max-width:768px){
-            nav{padding:12px 16px}
-            .nav-pills{display:none}
-            .hero-stats{grid-template-columns:repeat(2,1fr)}
-            .pillars-grid{grid-template-columns:1fr}
-            .arch-ring{transform:none}
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-top: 80px;
+        }
+
+        .hero-badge {
+            font-family: var(--font-mono);
+            color: var(--red);
+            font-size: 12px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+            display: inline-block;
+            border-left: 2px solid var(--red);
+            padding-left: 12px;
+        }
+
+        .hero h1 {
+            font-size: clamp(60px, 8vw, 120px);
+            font-weight: 700;
+            line-height: 0.9;
+            letter-spacing: -2px;
+            margin-bottom: 32px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 span.glitch {
+            position: relative;
+            color: transparent;
+            -webkit-text-stroke: 1px var(--cyan);
+        }
+
+        .hero-desc {
+            font-size: 20px;
+            color: var(--text-dim);
+            max-width: 650px;
+            line-height: 1.6;
+            margin-bottom: 48px;
+        }
+
+        .hero-desc strong {
+            color: var(--text-main);
+        }
+
+        .cta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            max-width: 800px;
+        }
+
+        .stat-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 24px;
+            backdrop-filter: blur(20px);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-box:hover {
+            border-color: var(--cyan);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 240, 255, 0.1);
+        }
+
+        .stat-value {
+            font-family: var(--font-mono);
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Section Global */
+        section {
+            padding: 120px 0;
+            position: relative;
+        }
+
+        .sec-title {
+            font-size: 48px;
+            margin-bottom: 16px;
+            letter-spacing: -1px;
+        }
+
+        .sec-sub {
+            color: var(--cyan);
+            font-family: var(--font-mono);
+            font-size: 14px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 64px;
+        }
+
+        /* App Showcase */
+        .app-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            align-items: center;
+        }
+
+        .app-visual {
+            position: relative;
+            height: 600px;
+            background: linear-gradient(145deg, rgba(20, 20, 25, 0.9), rgba(5, 5, 8, 0.9));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 32px;
+            padding: 20px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+        }
+
+        .app-visual::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 30%;
+            width: 40%;
+            height: 2px;
+            background: var(--cyan);
+            box-shadow: 0 0 20px var(--cyan);
+        }
+
+        .app-screen {
+            width: 100%;
+            height: 100%;
+            background: #000;
+            border-radius: 20px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: relative;
+        }
+
+        .chat-bubble {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 16px;
+            border-radius: 12px 12px 12px 0;
+            max-width: 80%;
+            font-size: 14px;
+            color: var(--text-dim);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .chat-bubble.right {
+            background: rgba(0, 240, 255, 0.1);
+            color: var(--text-main);
+            border-radius: 12px 12px 0 12px;
+            align-self: flex-end;
+            border: 1px solid rgba(0, 240, 255, 0.2);
+        }
+
+        .cyber-graph {
+            height: 120px;
+            width: 100%;
+            border-bottom: 1px solid var(--green);
+            position: relative;
+            margin-top: auto;
+        }
+
+        .graph-line {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, rgba(0, 255, 136, 0.2), transparent);
+            clip-path: polygon(0 100%, 10% 80%, 20% 90%, 30% 60%, 40% 70%, 50% 30%, 60% 40%, 70% 10%, 80% 50%, 90% 20%, 100% 100%);
+            animation: pulseGraph 2s infinite alternate;
+        }
+
+        .feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .feature-item h3 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .feature-item h3 span {
+            font-family: var(--font-mono);
+            color: var(--cyan);
+            font-size: 14px;
+        }
+
+        .feature-item p {
+            color: var(--text-dim);
+            line-height: 1.6;
+        }
+
+        /* Core Engine Architecture */
+        .engine-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .engine-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 32px;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .engine-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at top right, rgba(255, 255, 255, 0.05), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .engine-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .engine-card:hover::before {
+            opacity: 1;
+        }
+
+        .engine-card.red:hover {
+            border-color: var(--red);
+            box-shadow: 0 10px 40px rgba(255, 42, 77, 0.15);
+        }
+
+        .engine-card.cyan:hover {
+            border-color: var(--cyan);
+            box-shadow: 0 10px 40px rgba(0, 240, 255, 0.15);
+        }
+
+        .engine-card.purple:hover {
+            border-color: var(--purple);
+            box-shadow: 0 10px 40px rgba(176, 38, 255, 0.15);
+        }
+
+        .e-icon {
+            font-size: 32px;
+            margin-bottom: 24px;
+        }
+
+        .e-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .e-desc {
+            color: var(--text-dim);
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .e-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .e-tag {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            padding: 4px 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            color: var(--text-main);
+        }
+
+        .massive-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+        }
+
+        /* Message Flow Pipeline */
+        .pipeline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 48px;
+            border-radius: 16px;
+            margin-top: 64px;
+            overflow-x: auto;
+        }
+
+        .pipe-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 16px;
+            min-width: 120px;
+        }
+
+        .pipe-circle {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .pipe-node:hover .pipe-circle {
+            border-color: var(--cyan);
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        .pipe-label {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-dim);
+        }
+
+        .pipe-arrow {
+            flex-grow: 1;
+            height: 2px;
+            background: repeating-linear-gradient(90deg, var(--border) 0, var(--border) 4px, transparent 4px, transparent 8px);
+            margin: 0 16px;
+            position: relative;
+            min-width: 40px;
+        }
+
+        .pipe-arrow::after {
+            content: '';
+            position: absolute;
+            top: -3px;
+            right: 0;
+            width: 8px;
+            height: 8px;
+            border-top: 2px solid var(--border);
+            border-right: 2px solid var(--border);
+            transform: rotate(45deg);
+        }
+
+        /* Live Terminal */
+        .terminal {
+            background: rgba(5, 5, 8, 0.95);
+            border: 1px solid rgba(255, 42, 77, 0.3);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            margin-top: 64px;
+        }
+
+        .term-header {
+            background: rgba(255, 42, 77, 0.1);
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 42, 77, 0.2);
+        }
+
+        .term-title {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--red);
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .term-title::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--red);
+            border-radius: 50%;
+            animation: pulse 1s infinite;
+        }
+
+        .term-body {
+            padding: 24px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            line-height: 1.8;
+            height: 300px;
+            overflow-y: auto;
+        }
+
+        .term-line {
+            opacity: 0;
+            transform: translateX(-10px);
+            animation: typeLine 0.3s forwards;
+            margin-bottom: 8px;
+        }
+
+        .c-red {
+            color: var(--red);
+        }
+
+        .c-green {
+            color: var(--green);
+        }
+
+        .c-amber {
+            color: var(--amber);
+        }
+
+        .c-dim {
+            color: var(--text-dim);
+        }
+
+        /* Animations */
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulseGraph {
+            from {
+                opacity: 0.5;
+                transform: scaleY(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scaleY(1.1);
+            }
+        }
+
+        @keyframes typeLine {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @media (max-width: 900px) {
+
+            .app-grid,
+            .engine-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 48px;
+            }
+
+            .pipeline {
+                flex-direction: column;
+                gap: 32px;
+                align-items: stretch;
+            }
+
+            .pipe-arrow {
+                width: 2px;
+                height: 40px;
+                margin: 16px auto;
+                background: repeating-linear-gradient(180deg, var(--border) 0, var(--border) 4px, transparent 4px, transparent 8px);
+            }
+
+            .pipe-arrow::after {
+                top: auto;
+                bottom: -3px;
+                right: -3px;
+                transform: rotate(135deg);
+            }
         }
     </style>
 </head>
-<body>
-    <div class="scanline"></div>
-    <canvas id="hero-canvas"></canvas>
 
-    <!-- NAV -->
+<body>
+    <canvas id="bg-canvas"></canvas>
+    <div class="scanlines"></div>
+
     <nav>
-        <div>
-            <div class="nav-logo">QCRA // <span>v15.0</span></div>
-            <div class="nav-sub">Sovereign Zero-Maintenance Defense Platform</div>
-        </div>
-        <div class="nav-pills">
-            <div class="nav-pill nav-live">SYSTEM ALIVE</div>
-            <div class="nav-pill">ML-KEM-1024</div>
-            <div class="nav-pill" style="color:var(--amber)">0% MAINTENANCE</div>
+        <div class="container nav-inner">
+            <div class="logo">QCRA<span>.</span>v5</div>
+            <div class="status-pill">
+                <div class="status-dot"></div>
+                SYSTEM ARMED
+            </div>
         </div>
     </nav>
 
-    <!-- HERO -->
-    <div class="hero">
-        <div class="hero-badge">// Quantum-Hardened Cryptographic Routing Architecture</div>
-        <h1>THE <span class="outline">INVINCIBLE</span><br>MACHINE</h1>
-        <p class="hero-sub">A <strong>post-quantum</strong>, <strong>self-healing</strong> sovereign defense system and stealth messenger. Powered by <strong>P-Adic Mathematics</strong> and <strong>Fisher Morphing</strong> to survive state-actor attacks with <strong>zero human maintenance</strong>.</p>
-        <div class="hero-line"></div>
-        <div class="hero-stats">
-            <div class="hero-stat"><div class="label">App UI</div><div class="value" style="color:var(--green)">Flutter Native</div></div>
-            <div class="hero-stat"><div class="label">Core Engine</div><div class="value" style="color:var(--cyan)">Rust FFI</div></div>
-            <div class="hero-stat"><div class="label">Traffic Pattern</div><div class="value" style="color:var(--amber)">Fisher SO(3)</div></div>
-            <div class="hero-stat"><div class="label">Crypto Standard</div><div class="value" style="color:var(--purple)">P-Adic & ML-KEM</div></div>
-        </div>
-        <div class="scroll-indicator"><div class="line"></div><span>SCROLL</span></div>
+    <div class="container">
+        <section class="hero">
+            <div class="hero-badge">Sovereign Cryptographic Platform</div>
+            <h1>THE <span class="glitch">INVINCIBLE</span><br>MACHINE</h1>
+            <p class="hero-desc">A <strong>post-quantum</strong>, <strong>self-healing</strong> defense system and
+                stealth messenger. Powered by <strong>P-Adic Mathematics</strong>, <strong>Fisher Morphing</strong>, and
+                <strong>Chess Router Multipath</strong> to survive state-actor attacks with zero human maintenance.
+            </p>
+
+            <div class="cta-grid">
+                <div class="stat-box">
+                    <div class="stat-value" style="color: var(--cyan);">RUST + FFI</div>
+                    <div class="stat-label">Core Engine Architecture</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" style="color: var(--green);">FLUTTER</div>
+                    <div class="stat-label">Cross-Platform Native UI</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" style="color: var(--purple);">P-ADIC</div>
+                    <div class="stat-label">Non-Archimedean Crypto</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" style="color: var(--red);">GOD MODE</div>
+                    <div class="stat-label">RAM Zeroization Armed</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- THE APP FRONTEND -->
+        <section>
+            <div class="sec-sub">// 01. FRONTEND INTERFACE</div>
+            <h2 class="sec-title">Tactical UI Dashboard</h2>
+
+            <div class="app-grid">
+                <div class="app-visual">
+                    <div class="app-screen">
+                        <!-- Chat Mockup -->
+                        <div class="chat-bubble">Is the channel secure?</div>
+                        <div class="chat-bubble right">Affirmative. Fisher Morphing is active.</div>
+                        <div class="chat-bubble right"
+                            style="background: transparent; border: 1px dashed var(--cyan); display: flex; align-items: center; gap: 8px;">
+                            <span style="font-size: 18px;">♟️</span> [Fragmented via Alpha, Bravo, Charlie]
+                        </div>
+
+                        <!-- Telemetry Mockup -->
+                        <div
+                            style="margin-top: 40px; font-family: var(--font-mono); font-size: 10px; color: var(--green);">
+                            [TELEMETRY] Fisher Matrix SO(3) Active<br>
+                            [CDR] Lorenz Chaos Engine: SYNCED
+                        </div>
+                        <div class="cyber-graph">
+                            <div class="graph-line"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <h3><span>[01]</span> E2E Stealth Messenger</h3>
+                        <p>Beautiful Flutter UI wrapping military-grade Rust FFI. Every keystroke is double-ratcheted,
+                            P-Adic encrypted, morphed, and fragmented across multiple network paths simultaneously.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h3><span>[02]</span> Live VPN Telemetry</h3>
+                        <p>Watch Fisher Matrix distribution graphs and Chaos-Driven Reconfiguration (CDR) stats updating
+                            in real-time, pulled directly from the background Rust engines.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h3><span>[03]</span> Scorched Earth Tactics</h3>
+                        <p>One-tap God Mode payload activation. Instantly trigger the Watchdog and zeroize all
+                            encryption keys from the UI if physical compromise is imminent.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- THE ENGINE ARCHITECTURE -->
+        <section>
+            <div class="sec-sub">// 02. RUST BACKEND CORE</div>
+            <h2 class="sec-title">Quantum-Hardened Engines</h2>
+
+            <div class="engine-grid">
+                <div class="engine-card cyan">
+                    <div class="e-icon">♾️</div>
+                    <div class="e-title">P-Adic Mathematics</div>
+                    <div class="e-desc">NIST FIPS-203 ML-KEM-1024 mixed with proprietary P-Adic Non-Archimedean
+                        Encryption and SO(3) Geodesic Rotation. Cryptographically immune to future quantum decryption.
+                    </div>
+                    <div class="e-tags">
+                        <span class="e-tag">ML-KEM-1024</span>
+                        <span class="e-tag">SO(3) Rotation</span>
+                    </div>
+                </div>
+
+                <div class="engine-card purple">
+                    <div class="e-icon">🦎</div>
+                    <div class="e-title">Fisher Morphing</div>
+                    <div class="e-desc">Traffic shaped using Matrix Fisher distributions on SO(3). Modifies payload
+                        sizes and timing to perfectly mimic standard HTTPS video traffic, defeating ML-based Deep Packet
+                        Inspection.</div>
+                    <div class="e-tags">
+                        <span class="e-tag">DPI Defeat</span>
+                        <span class="e-tag">Jitter Comp</span>
+                    </div>
+                </div>
+
+                <div class="engine-card red">
+                    <div class="e-icon">♟️</div>
+                    <div class="e-title">Chess Router</div>
+                    <div class="e-desc">App-level multipath fragmentation routing. A single 2-byte message is split into
+                        3 fragments and sent simultaneously across TLS 1.3, QUIC, and obfs4 paths. No single node sees
+                        the full message.</div>
+                    <div class="e-tags">
+                        <span class="e-tag">Multipath</span>
+                        <span class="e-tag">Fragmentation</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pipeline -->
+            <div class="pipeline">
+                <div class="pipe-node">
+                    <div class="pipe-circle">📱</div>
+                    <div class="pipe-label">Input<br>Flutter UI</div>
+                </div>
+                <div class="pipe-arrow"></div>
+                <div class="pipe-node">
+                    <div class="pipe-circle">🔑</div>
+                    <div class="pipe-label">Double Ratchet<br>ML-KEM</div>
+                </div>
+                <div class="pipe-arrow"></div>
+                <div class="pipe-node">
+                    <div class="pipe-circle">🔒</div>
+                    <div class="pipe-label">P-Adic<br>Encrypt</div>
+                </div>
+                <div class="pipe-arrow"></div>
+                <div class="pipe-node">
+                    <div class="pipe-circle">🦎</div>
+                    <div class="pipe-label">Fisher<br>Morphing</div>
+                </div>
+                <div class="pipe-arrow"></div>
+                <div class="pipe-node">
+                    <div class="pipe-circle">♟️</div>
+                    <div class="pipe-label">Chess<br>Fragment</div>
+                </div>
+                <div class="pipe-arrow"></div>
+                <div class="pipe-node">
+                    <div class="pipe-circle">📡</div>
+                    <div class="pipe-label">WebSocket<br>Multipath</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DEEP TECH ECOSYSTEM -->
+        <section>
+            <div class="sec-sub">// 03. DEEP TECH PORTFOLIO</div>
+            <h2 class="sec-title">The Complete QCRA Ecosystem</h2>
+            <p
+                style="color: var(--text-dim); max-width: 800px; font-size: 18px; line-height: 1.6; margin-bottom: 64px;">
+                Years of cryptographic research, complex mathematics, and low-level systems engineering combined into a
+                single platform. This is not just an app—it's a military-grade communication paradigm.
+            </p>
+
+            <div class="massive-grid">
+                <!-- Mesh -->
+                <div class="engine-card">
+                    <div class="e-icon">🌐</div>
+                    <div class="e-title">MANET Mesh Network</div>
+                    <div class="e-desc" style="margin-bottom: 0;">Zero-infrastructure peer-to-peer routing. Devices
+                        connect directly via mDNS and Bluetooth LE when the internet goes down. Fully decentralized
+                        Sybil-resistant architecture.</div>
+                </div>
+                <!-- VPN -->
+                <div class="engine-card">
+                    <div class="e-icon">🛡️</div>
+                    <div class="e-title">Kernel VPN Level</div>
+                    <div class="e-desc" style="margin-bottom: 0;">Low-level OS TUN/TAP network interface integration for
+                        routing ALL device traffic through the post-quantum encrypted tunnel, bypassing ISP tracking.
+                    </div>
+                </div>
+                <!-- Stego -->
+                <div class="engine-card">
+                    <div class="e-icon">🖼️</div>
+                    <div class="e-title">LSB Steganography</div>
+                    <div class="e-desc" style="margin-bottom: 0;">Cryptographically conceals messages inside ordinary
+                        image files using Least Significant Bit encoding. The data is mathematically invisible to the
+                        human eye.</div>
+                </div>
+                <!-- Bio-Crypto -->
+                <div class="engine-card">
+                    <div class="e-icon">🧬</div>
+                    <div class="e-title">Bio-Crypto Engine</div>
+                    <div class="e-desc" style="margin-bottom: 0;">Wetware encryption. Derives continuously mutating
+                        cryptographic keys directly from the user's real-time Heart Rate Variability (HRV). The key dies
+                        if the pulse stops.</div>
+                </div>
+                <!-- Dead Hand -->
+                <div class="engine-card">
+                    <div class="e-icon">💀</div>
+                    <div class="e-title">Dead Hand Supervisor</div>
+                    <div class="e-desc" style="margin-bottom: 0;">Erlang OTP-style supervisor. Automatically restarts
+                        hung Rust threads in &lt;100ms. Modifies Linux OOM-Score to -900 to prevent the OS kernel from
+                        terminating the process.</div>
+                </div>
+                <!-- Double Ratchet -->
+                <div class="engine-card">
+                    <div class="e-icon">🔄</div>
+                    <div class="e-title">Perfect Forward Secrecy</div>
+                    <div class="e-desc" style="margin-bottom: 0;">Advanced Double Ratchet protocol ensures every single
+                        message has a unique key. If an attacker compromises one key, they get absolutely nothing else.
+                    </div>
+                </div>
+                <!-- Chaos -->
+                <div class="engine-card">
+                    <div class="e-icon">🌀</div>
+                    <div class="e-title">Lorenz Chaos Engine</div>
+                    <div class="e-desc" style="margin-bottom: 0;">Chaos-Driven Reconfiguration (CDR) mutates the
+                        internal encryption state unpredictably using fluid dynamics mathematics and the Lorenz
+                        attractor.</div>
+                </div>
+                <!-- WebRTC -->
+                <div class="engine-card">
+                    <div class="e-icon">📞</div>
+                    <div class="e-title">E2E WebRTC Voice</div>
+                    <div class="e-desc" style="margin-bottom: 0;">Untraceable high-fidelity voice and video calls
+                        heavily encrypted via P-Adic mathematics and routed entirely through our proprietary signaling
+                        infrastructure.</div>
+                </div>
+                <!-- Decoy -->
+                <div class="engine-card">
+                    <div class="e-icon">🎭</div>
+                    <div class="e-title">Decoy Enclaves</div>
+                    <div class="e-desc" style="margin-bottom: 0;">Cryptographic plausible deniability. Under physical
+                        duress, entering a fake PIN unlocks a secondary, harmless OS partition while destroying the
+                        primary vault.</div>
+                </div>
+                <!-- Kademlia -->
+                <div class="engine-card">
+                    <div class="e-icon">🕸️</div>
+                    <div class="e-title">Kademlia DHT Protocol</div>
+                    <div class="e-desc" style="margin-bottom: 0;">Distributed Hash Table for peer discovery. Uses
+                        Proof-of-Work (PoW) to prevent Sybil attacks, ensuring the mesh network cannot be flooded by
+                        malicious nodes.</div>
+                </div>
+                <!-- XDP -->
+                <div class="engine-card">
+                    <div class="e-icon">⚡</div>
+                    <div class="e-title">XDP Kernel Hooks</div>
+                    <div class="e-desc" style="margin-bottom: 0;">eXpress Data Path (eBPF) integration drops malicious
+                        packets at the network driver level before they reach the OS kernel, operating at millions of
+                        packets per second.</div>
+                </div>
+                <!-- Memory Evasion -->
+                <div class="engine-card">
+                    <div class="e-icon">🧠</div>
+                    <div class="e-title">Memory Evasion</div>
+                    <div class="e-desc" style="margin-bottom: 0;">Uses mlock() to prevent RAM pages from swapping to
+                        disk, and madvise(MADV_DONTDUMP) to ensure cryptographic keys are never included in OS core
+                        dumps.</div>
+                </div>
+                <!-- QRNG -->
+                <div class="engine-card">
+                    <div class="e-icon">🎲</div>
+                    <div class="e-title">Hardware QRNG</div>
+                    <div class="e-desc" style="margin-bottom: 0;">Interfaces directly with CPU-level Quantum Random
+                        Number Generators (RDRAND/RDSEED) to guarantee absolute cryptographic entropy for key
+                        generation.</div>
+                </div>
+                <!-- Domain Fronting -->
+                <div class="engine-card">
+                    <div class="e-icon">🌐</div>
+                    <div class="e-title">Domain Fronting</div>
+                    <div class="e-desc" style="margin-bottom: 0;">Traffic laundering. Disguises QCRA traffic as requests
+                        to high-reputation CDN domains (like Google or Cloudflare) to bypass national firewalls (GFW).
+                    </div>
+                </div>
+                <!-- Chaff -->
+                <div class="engine-card">
+                    <div class="e-icon">🔊</div>
+                    <div class="e-title">Ghost Chaff Injection</div>
+                    <div class="e-desc" style="margin-bottom: 0;">Constantly transmits encrypted garbage data (chaff) to
+                        network peers, masking actual communication patterns under an impenetrable wall of white noise.
+                    </div>
+                </div>
+                <!-- AI -->
+                <div class="engine-card">
+                    <div class="e-icon">🤖</div>
+                    <div class="e-title">Threat Heuristics</div>
+                    <div class="e-desc" style="margin-bottom: 0;">Real-time execution anomaly detection. Identifies
+                        Zero-Day attacks by monitoring process behavior, thread freezing, and unexpected syscalls
+                        dynamically.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COMPARISON MATRIX -->
+        <section>
+            <div class="sec-sub">// 04. MARKET SUPERIORITY</div>
+            <h2 class="sec-title">The Paradigm Shift</h2>
+            <p
+                style="color: var(--text-dim); max-width: 800px; font-size: 18px; line-height: 1.6; margin-bottom: 48px;">
+                How QCRA compares against standard consumer-grade encrypted messengers (like Signal, Telegram, or Wire).
+                The difference between a consumer app and a sovereign defense platform.
+            </p>
+
+            <div
+                style="overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 15px;">
+                    <thead>
+                        <tr
+                            style="border-bottom: 1px solid var(--cyan); color: var(--cyan); font-family: var(--font-mono);">
+                            <th style="padding: 20px;">CAPABILITY</th>
+                            <th style="padding: 20px;">STANDARD APP (Signal/Telegram)</th>
+                            <th style="padding: 20px; background: rgba(0, 240, 255, 0.05); color: #fff;">QCRA v5.0
+                                SOVEREIGN</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 20px; font-weight: bold; color: var(--text-main);">Quantum Resistance
+                            </td>
+                            <td style="padding: 20px; color: var(--text-dim);">PQXDH (Limited)</td>
+                            <td style="padding: 20px; color: var(--green); background: rgba(0, 240, 255, 0.05);">
+                                ML-KEM-1024 + P-Adic Mathematics</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 20px; font-weight: bold; color: var(--text-main);">Traffic Analysis
+                                Defeat</td>
+                            <td style="padding: 20px; color: var(--red);">Vulnerable to ML DPI</td>
+                            <td style="padding: 20px; color: var(--green); background: rgba(0, 240, 255, 0.05);">100%
+                                Immune (Fisher Morphing)</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 20px; font-weight: bold; color: var(--text-main);">Routing Architecture
+                            </td>
+                            <td style="padding: 20px; color: var(--text-dim);">Centralized Single-Path Servers</td>
+                            <td style="padding: 20px; color: var(--green); background: rgba(0, 240, 255, 0.05);">Chess
+                                Multipath & P2P MANET Mesh</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 20px; font-weight: bold; color: var(--text-main);">Physical Coercion
+                                Defense</td>
+                            <td style="padding: 20px; color: var(--red);">None</td>
+                            <td style="padding: 20px; color: var(--green); background: rgba(0, 240, 255, 0.05);">Decoy
+                                Enclaves + Scorched Earth Wipe</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 20px; font-weight: bold; color: var(--text-main);">Key Entropy Source
+                            </td>
+                            <td style="padding: 20px; color: var(--text-dim);">Standard OS PRNG</td>
+                            <td style="padding: 20px; color: var(--green); background: rgba(0, 240, 255, 0.05);">
+                                Hardware QRNG + Real-time Biometrics (HRV)</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid var(--border);">
+                            <td style="padding: 20px; font-weight: bold; color: var(--text-main);">Process Survivability
+                            </td>
+                            <td style="padding: 20px; color: var(--text-dim);">Crashes on exception</td>
+                            <td style="padding: 20px; color: var(--green); background: rgba(0, 240, 255, 0.05);">
+                                Self-Healing Dead Hand (&lt;100ms Restart)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TARGET AUDIENCE -->
+        <section>
+            <div class="sec-sub">// 05. DEPLOYMENT SCENARIOS</div>
+            <h2 class="sec-title">Who is this built for?</h2>
+            <p
+                style="color: var(--text-dim); max-width: 800px; font-size: 18px; line-height: 1.6; margin-bottom: 48px;">
+                While consumer apps are built for everyday chats, QCRA is a sovereign tool engineered for individuals
+                and organizations where a single compromised message means total catastrophe.
+            </p>
+
+            <div class="engine-grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px;">
+                <div class="engine-card red">
+                    <div class="e-icon">🎖️</div>
+                    <div class="e-title">Defense & Intelligence</div>
+                    <div class="e-desc" style="margin-bottom: 0;">For military contractors and intelligence operatives
+                        who require sovereign, self-hosted communication that is mathematically immune to adversarial
+                        quantum decryption.</div>
+                </div>
+                <div class="engine-card cyan">
+                    <div class="e-icon">🕵️</div>
+                    <div class="e-title">Journalists & Sources</div>
+                    <div class="e-desc" style="margin-bottom: 0;">Protecting high-risk sources against hostile regimes.
+                        Features like Decoy Enclaves and Scorched Earth memory-wipes ensure survival during physical
+                        raids or coercion.</div>
+                </div>
+                <div class="engine-card purple">
+                    <div class="e-icon">💼</div>
+                    <div class="e-title">C-Level Executives</div>
+                    <div class="e-desc" style="margin-bottom: 0;">Safeguarding billion-dollar trade secrets, unreleased
+                        patents, and corporate mergers from organized industrial espionage and sophisticated
+                        wiretapping.</div>
+                </div>
+                <div class="engine-card">
+                    <div class="e-icon">🚩</div>
+                    <div class="e-title">Political Dissidents</div>
+                    <div class="e-desc" style="margin-bottom: 0;">Operating in countries with extreme internet
+                        censorship. Domain Fronting and Fisher Morphing bypass national firewalls and Deep Packet
+                        Inspection (DPI) invisibly.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TERMINAL SIMULATION -->
+        <section>
+            <div class="sec-sub">// 06. LIVE DEMONSTRATION</div>
+            <h2 class="sec-title">Autonomous Defense</h2>
+
+            <div class="terminal">
+                <div class="term-header">
+                    <div class="term-title">OVERSEER LIVE TERMINAL</div>
+                    <div style="font-family: var(--font-mono); font-size: 10px; color: var(--text-dim);">RUNNING CHAOS
+                        SIMULATION</div>
+                </div>
+                <div class="term-body" id="term-out">
+                    <!-- JS will populate this -->
+                </div>
+            </div>
+        </section>
+
+        <footer style="text-align: center; padding: 64px 0; border-top: 1px solid var(--border); margin-top: 64px;">
+            <div style="font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); letter-spacing: 2px;">
+                QCRA_V5.0 // SOVEREIGN-GRADE // ENGINEERED BY AUTONOMOUS MACHINE
+            </div>
+        </footer>
     </div>
 
-    <!-- THE APP FRONTEND -->
-    <section>
-        <div class="section-label">User Interface</div>
-        <div class="section-title">Tactical Cross-Platform<br>Messenger App</div>
-        <div class="section-desc">We integrated the raw power of the Rust backend directly into a beautiful, native Flutter application. Control the chaos from your pocket.</div>
-        
-        <div class="pillars-grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 40px;">
-            <div class="pillar" style="border-color: rgba(0, 229, 255, 0.3);">
-                <div class="pillar-num" style="color:var(--cyan)">01 — MESSENGER</div>
-                <h3>E2E Stealth Chat</h3>
-                <p>Real-time messaging where every keystroke is double-ratcheted, P-Adic encrypted, morphed, and fragmented across multiple network paths simultaneously.</p>
-            </div>
-            <div class="pillar" style="border-color: rgba(255, 184, 0, 0.3);">
-                <div class="pillar-num" style="color:var(--amber)">02 — VPN DASHBOARD</div>
-                <h3>Live Telemetry</h3>
-                <p>Watch the Fisher Matrix distribution graphs and Chaos-Driven Reconfiguration (CDR) stats updating in real-time straight from the Rust engines via FFI.</p>
-            </div>
-            <div class="pillar" style="border-color: rgba(255, 42, 42, 0.3);">
-                <div class="pillar-num" style="color:var(--red)">03 — TACTICAL CONTROL</div>
-                <h3>Scorched Earth UI</h3>
-                <p>One-tap God Mode payload activation. Instantly trigger the Watchdog and zeroize all encryption keys from the UI if physical compromise is imminent.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- ARCHITECTURE -->
-    <section>
-        <div class="section-label">Architecture</div>
-        <div class="section-title">7 Autonomous<br>Defense Pillars</div>
-        <div class="section-desc">Each subsystem operates independently. If one dies, the others survive. If all are attacked simultaneously, the system self-heals autonomously.</div>
-        
-        <div class="arch-container">
-            <div class="arch-ring">
-                <div class="arch-node"><div class="arch-icon">🔐</div><div class="arch-name">PQ Fortress</div><div class="arch-status">● ACTIVE</div></div>
-                <div class="arch-node"><div class="arch-icon">👁️</div><div class="arch-name">Overseer</div><div class="arch-status">● WATCHING</div></div>
-                <div class="arch-node"><div class="arch-icon">🦎</div><div class="arch-name">Chameleon</div><div class="arch-status">● MORPHING</div></div>
-                <div class="arch-node"><div class="arch-icon">👻</div><div class="arch-name">Ghost</div><div class="arch-status">● STANDBY</div></div>
-                <div class="arch-node"><div class="arch-icon">☠️</div><div class="arch-name">Poison Pill</div><div class="arch-status">● ARMED</div></div>
-                <div class="arch-node"><div class="arch-icon">💀</div><div class="arch-name">Dead Hand</div><div class="arch-status">● ARMED</div></div>
-                <div class="arch-node"><div class="arch-icon">📦</div><div class="arch-name">Black Box</div><div class="arch-status">● RECORDING</div></div>
-            </div>
-        </div>
-
-        <div class="pillars-grid">
-            <div class="pillar">
-                <div class="pillar-num" style="color:var(--cyan)">01 — INFRASTRUCTURE</div>
-                <h3>Post-Quantum & P-Adic Math</h3>
-                <p>NIST FIPS-203 ML-KEM-1024 mixed with proprietary P-Adic Non-Archimedean Encryption and SO(3) Geodesic Rotation. Cryptographically immune to future quantum decryption.</p>
-                <div class="pillar-tags"><span class="pillar-tag">ML-KEM-1024</span><span class="pillar-tag">P-ADIC MATH</span><span class="pillar-tag">SO(3) ROTATION</span></div>
-            </div>
-            <div class="pillar">
-                <div class="pillar-num" style="color:var(--red)">02 — AUTONOMOUS RESPONSE</div>
-                <h3>Lorenz Chaotic Mixer</h3>
-                <p>Double Ratchet enhanced with Chaos-Driven Reconfiguration (CDR) using the Lorenz attractor. Keys continuously mutate in an unpredictable, non-linear pattern.</p>
-                <div class="pillar-tags"><span class="pillar-tag">LORENZ ATTRACTOR</span><span class="pillar-tag">DOUBLE RATCHET</span><span class="pillar-tag">CDR ENGINE</span></div>
-            </div>
-            <div class="pillar">
-                <div class="pillar-num" style="color:var(--green)">03 — STEALTH</div>
-                <h3>Fisher Morphing Matrix</h3>
-                <p>Traffic shaped using Matrix Fisher distributions on SO(3). Modifies payload sizes and timing to perfectly mimic standard HTTPS video traffic, defeating ML-based DPI.</p>
-                <div class="pillar-tags"><span class="pillar-tag">FISHER MORPHING</span><span class="pillar-tag">JITTER COMP</span><span class="pillar-tag">DPI DEFEAT</span></div>
-            </div>
-            <div class="pillar">
-                <div class="pillar-num" style="color:var(--purple)">04 — ROUTING</div>
-                <h3>Chess Router (Multipath)</h3>
-                <p>App-level fragmentation routing. A single 2-byte message is split into 3 fragments and sent simultaneously across TLS 1.3, QUIC, and obfs4 paths. No single node sees the full message.</p>
-                <div class="pillar-tags"><span class="pillar-tag">MULTIPATH</span><span class="pillar-tag">FRAGMENTATION</span><span class="pillar-tag">OBFS4 / QUIC</span></div>
-            </div>
-            <div class="pillar">
-                <div class="pillar-num" style="color:var(--red)">05 — ANTI-FORENSICS</div>
-                <h3>The Poison Pill</h3>
-                <p>Violent DRAM zeroization deadman switch. Geo-fence deviation or network isolation triggers sub-millisecond constant-time memory wipe. Forensic recovery: 0%.</p>
-                <div class="pillar-tags"><span class="pillar-tag">ZEROIZE-ON-DROP</span><span class="pillar-tag">MLOCK RAM</span><span class="pillar-tag">MADV_DONTDUMP</span></div>
-            </div>
-            <div class="pillar">
-                <div class="pillar-num" style="color:var(--amber)">06 — SELF-HEALING</div>
-                <h3>Dead Hand & OOM Guard</h3>
-                <p>Raw OS thread heartbeat watchdog. If Tokio freezes for 10s, binary re-execs via execv() in 87ms. OOM score -900 prevents kernel kill. SIGUSR1 proactive cache eviction.</p>
-                <div class="pillar-tags"><span class="pillar-tag">DEAD HAND</span><span class="pillar-tag">OOM SCORE -900</span><span class="pillar-tag">EXECV REBOOT</span></div>
-            </div>
-            <div class="pillar">
-                <div class="pillar-num" style="color:var(--purple)">07 — INTELLIGENCE</div>
-                <h3>Black Box Telemetry</h3>
-                <p>Lock-free ring buffer captures last 64 system events at zero overhead. Custom panic hook dumps full state to disk before process death. No data ever lost.</p>
-                <div class="pillar-tags"><span class="pillar-tag">RING BUFFER</span><span class="pillar-tag">PANIC HOOK</span><span class="pillar-tag">ZERO ALLOCATION</span></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- LIVE ATTACK TERMINAL -->
-    <section>
-        <div class="section-label">Live Demonstration</div>
-        <div class="section-title">Chaos Warfare<br>Simulation</div>
-        <div class="section-desc">Watch a demonstration of how the autonomous defense patterns respond to 5 state-actor level attack scenarios. Zero human intervention required.</div>
-
-        <div class="terminal">
-            <div class="terminal-header">
-                <div class="terminal-title">OVERSEER LIVE TERMINAL</div>
-                <button class="terminal-btn" id="chaos-btn" onclick="startChaos()">▶ DEMO: CHAOS SIMULATION</button>
-            </div>
-            <div class="terminal-body" id="terminal-body">
-                <div style="color:var(--text3)">[OVERSEER] All 7 subsystems nominal. Awaiting threat vectors...</div>
-            </div>
-        </div>
-    </section>
-
-    <!-- TECH STACK -->
-    <section>
-        <div class="section-label">Engineering</div>
-        <div class="section-title">Built With<br>Lethal Precision</div>
-        <div class="tech-grid">
-            <div class="tech-item"><div class="tech-icon">📱</div><div class="tech-info"><div class="tech-name">Flutter UI</div><div class="tech-desc">Cross-platform native messenger app</div></div></div>
-            <div class="tech-item"><div class="tech-icon">🦀</div><div class="tech-info"><div class="tech-name">Rust Core</div><div class="tech-desc">Zero-cost abstractions, memory safe</div></div></div>
-            <div class="tech-item"><div class="tech-icon">🌉</div><div class="tech-info"><div class="tech-name">Dart FFI</div><div class="tech-desc">Zero-latency Flutter-to-Rust bridge</div></div></div>
-            <div class="tech-item"><div class="tech-icon">♾️</div><div class="tech-info"><div class="tech-name">P-Adic Math</div><div class="tech-desc">Non-Archimedean deep encryption</div></div></div>
-            <div class="tech-item"><div class="tech-icon">🔐</div><div class="tech-info"><div class="tech-name">ML-KEM-1024</div><div class="tech-desc">NIST FIPS-203 post-quantum</div></div></div>
-            <div class="tech-item"><div class="tech-icon">📞</div><div class="tech-info"><div class="tech-name">WebRTC</div><div class="tech-desc">P2P encrypted voice & signaling</div></div></div>
-            <div class="tech-item"><div class="tech-icon">💀</div><div class="tech-info"><div class="tech-name">God Mode</div><div class="tech-desc">Anti-Tamper & RAM Zeroization</div></div></div>
-            <div class="tech-item"><div class="tech-icon">♟️</div><div class="tech-info"><div class="tech-name">Chess Router</div><div class="tech-desc">Multipath app-level fragmentation</div></div></div>
-        </div>
-    </section>
-
-    <!-- FOOTER -->
-    <footer>
-        <h2>SOVEREIGN <span class="red">ENDGAME</span></h2>
-        <p>Zero Maintenance · Zero Downtime · Zero Compromise</p>
-        <div class="footer-meta">
-            <span>EST 2026</span>
-            <span>BUILD: QCRA_V5.0</span>
-            <span>PLATFORM: FLUTTER + RUST</span>
-            <span>LICENSE: SOVEREIGN-GRADE</span>
-            <span>ENGINEERED BY: AUTONOMOUS MACHINE</span>
-        </div>
-    </footer>
-
     <script>
-    // ═══════════ THREE.JS 3D PARTICLE SPHERE ═══════════
-    const canvas = document.getElementById('hero-canvas');
-    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 1000);
-    camera.position.z = 5;
-
-    // Particle sphere
-    const geometry = new THREE.BufferGeometry();
-    const count = 3000;
-    const positions = new Float32Array(count * 3);
-    const colors = new Float32Array(count * 3);
-    for(let i = 0; i < count; i++){
-        const theta = Math.random() * Math.PI * 2;
-        const phi = Math.acos(2 * Math.random() - 1);
-        const r = 2 + Math.random() * 0.3;
-        positions[i*3] = r * Math.sin(phi) * Math.cos(theta);
-        positions[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
-        positions[i*3+2] = r * Math.cos(phi);
-        const isRed = Math.random() > 0.7;
-        colors[i*3] = isRed ? 1.0 : 0.15;
-        colors[i*3+1] = isRed ? 0.1 : 0.15;
-        colors[i*3+2] = isRed ? 0.1 : 0.2;
-    }
-    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    const material = new THREE.PointsMaterial({ size: 0.015, vertexColors: true, transparent: true, opacity: 0.7 });
-    const sphere = new THREE.Points(geometry, material);
-    scene.add(sphere);
-
-    // Inner wireframe icosahedron
-    const icoGeo = new THREE.IcosahedronGeometry(1.5, 1);
-    const icoMat = new THREE.MeshBasicMaterial({ color: 0xff2a2a, wireframe: true, transparent: true, opacity: 0.08 });
-    const ico = new THREE.Mesh(icoGeo, icoMat);
-    scene.add(ico);
-
-    // Outer ring
-    const ringGeo = new THREE.TorusGeometry(2.8, 0.005, 16, 100);
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.15 });
-    const ring = new THREE.Mesh(ringGeo, ringMat);
-    ring.rotation.x = Math.PI / 2.5;
-    scene.add(ring);
-
-    let mouseX = 0, mouseY = 0;
-    document.addEventListener('mousemove', (e) => {
-        mouseX = (e.clientX / window.innerWidth - 0.5) * 0.5;
-        mouseY = (e.clientY / window.innerHeight - 0.5) * 0.5;
-    });
-
-    function animate(){
-        requestAnimationFrame(animate);
-        sphere.rotation.y += 0.001;
-        sphere.rotation.x += 0.0003;
-        ico.rotation.y -= 0.002;
-        ico.rotation.x += 0.001;
-        ring.rotation.z += 0.001;
-        camera.position.x += (mouseX - camera.position.x) * 0.02;
-        camera.position.y += (-mouseY - camera.position.y) * 0.02;
-        camera.lookAt(0, 0, 0);
-        renderer.render(scene, camera);
-    }
-    animate();
-
-    window.addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
+        // --- Three.js Background ---
+        const canvas = document.getElementById('bg-canvas');
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 5;
 
-    // ═══════════ SCROLL FADE-IN ═══════════
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if(entry.isIntersecting){
-                entry.target.style.opacity = '1';
-                entry.target.style.transform = 'translateY(0)';
-            }
+        // Create particles
+        const geometry = new THREE.BufferGeometry();
+        const count = 2000;
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
+
+        for (let i = 0; i < count; i++) {
+            positions[i * 3] = (Math.random() - 0.5) * 10;
+            positions[i * 3 + 1] = (Math.random() - 0.5) * 10;
+            positions[i * 3 + 2] = (Math.random() - 0.5) * 10;
+
+            // Cyber colors
+            const isCyan = Math.random() > 0.5;
+            colors[i * 3] = isCyan ? 0.0 : 0.8; // R
+            colors[i * 3 + 1] = isCyan ? 0.9 : 0.2; // G
+            colors[i * 3 + 2] = isCyan ? 1.0 : 0.4; // B
+        }
+
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const material = new THREE.PointsMaterial({
+            size: 0.02,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.8
         });
-    }, { threshold: 0.1 });
-    document.querySelectorAll('.pillar, .tech-item, .arch-node, .terminal').forEach(el => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(30px)';
-        el.style.transition = 'all 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
-        observer.observe(el);
-    });
 
-    // ═══════════ CHAOS ATTACK SIMULATION ═══════════
-    function startChaos(){
-        const btn = document.getElementById('chaos-btn');
-        const body = document.getElementById('terminal-body');
-        btn.disabled = true;
-        btn.textContent = '⏳ RUNNING...';
-        body.innerHTML = '<div style="color:#ff2a2a">[OVERSEER] ⚔️ GLOBAL CYBER-WARFARE SIMULATION INITIATED</div>';
+        const particles = new THREE.Points(geometry, material);
+        scene.add(particles);
 
-        const attacks = [
-            {d:800,  c:'#ff4444', m:'> 🔥 ATTACK 1: China GFW Deep Packet Inspection — all routes BLOCKED'},
-            {d:1400, c:'#ffb800', m:'> [DEFENSIVE MATRIX] Threat classified: DPI_BLOCKED. Hysteresis 3s...'},
-            {d:2200, c:'#ffb800', m:'> [MATRIX] Confirmed. Transitioning: Normal → DomainFronting'},
-            {d:2800, c:'#00ff88', m:'> ✅ Traffic morphed to CDN (cdn-a.example.com). Connection RESTORED'},
-            {d:4200, c:'#ff4444', m:'> 🔥 ATTACK 2: Malicious RAM Starvation — OS allocating 95% memory'},
-            {d:4800, c:'#ffb800', m:'> [OOM_GUARD] oom_score_adj = -900. Triggering SIGUSR1 cache wipe...'},
-            {d:5400, c:'#ffb800', m:'> [MATRIX] MemoryEmergency → dropping caches, reclaiming arena allocators'},
-            {d:6000, c:'#00ff88', m:'> ✅ 452MB reclaimed. madvise(MADV_FREE) issued. Process PRESERVED'},
-            {d:7500, c:'#ff4444', m:'> 🔥 ATTACK 3: NTP Time Manipulation — clock jumped +45 seconds'},
-            {d:8100, c:'#ffb800', m:'> [CLOCK_GUARD] ForwardJump detected. Skew: 45s > MAX_SKEW (30s)'},
-            {d:8700, c:'#ffb800', m:'> [CLOCK_GUARD] Locking all crypto to Monotonic Hardware Base (Instant::now)'},
-            {d:9300, c:'#00ff88', m:'> ✅ trusted_unix_sec() active. Replay/temporal attacks NEUTRALIZED'},
-            {d:10800,c:'#ff4444', m:'> 🔥 ATTACK 4: Debugger Injection — ptrace(PTRACE_TRACEME) intercepted'},
-            {d:11400,c:'#ffb800', m:'> [ANTI_TAMPER] Scanning /proc/self/maps for suspicious rwx regions...'},
-            {d:12000,c:'#00ff88', m:'> ✅ No shellcode found. Debugger detached. Zeroize standby cancelled'},
-            {d:13500,c:'#ff4444', m:'> 🔥 ATTACK 5: Total Tokio Runtime Freeze — event loop blocked 10 seconds'},
-            {d:14100,c:'#ffb800', m:'> [DEAD_HAND] Heartbeat counter stale for 10.002s. FREEZE DETECTED'},
-            {d:14700,c:'#ffb800', m:'> [DEAD_HAND] Black Box dumped to /tmp/deadhand_dump.bin (64 entries)'},
-            {d:15300,c:'#ffb800', m:'> [DEAD_HAND] Executing: execv(/proc/self/exe) — binary self-restart...'},
-            {d:15900,c:'#00ff88', m:'> ✅ Full process restart completed in 87ms. All services restored'},
-            {d:17500,c:'#00e5ff', m:'═══════════════════════════════════════════════════════════════'},
-            {d:17800,c:'#00e5ff', m:'[OVERSEER] ✅ ALL 5 STATE-ACTOR ATTACKS SURVIVED'},
-            {d:18100,c:'#00e5ff', m:'[OVERSEER] Human Interventions Required: 0'},
-            {d:18400,c:'#00e5ff', m:'[OVERSEER] Total Downtime: 0ms (Dead Hand recovery excluded)'},
-            {d:18700,c:'#00e5ff', m:'[OVERSEER] Verdict: SYSTEM IS INVINCIBLE ⚡'},
-            {d:19000,c:'#00e5ff', m:'═══════════════════════════════════════════════════════════════'},
+        // Animation Loop
+        let mouseX = 0, mouseY = 0;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+            mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            particles.rotation.y += 0.001;
+            particles.rotation.x += 0.0005;
+
+            camera.position.x += (mouseX * 0.5 - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY * 0.5 - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- Terminal Typing Simulation ---
+        const termOut = document.getElementById('term-out');
+        const script = [
+            { text: "[SYSTEM] Booting QCRA Core v5.0...", class: "c-dim", delay: 500 },
+            { text: "[FFI] Rust Bridge initialized. Flutter UI connected.", class: "c-cyan", delay: 1200 },
+            { text: "⚠️ ATTACK DETECTED: Deep Packet Inspection (DPI) active on Route A.", class: "c-red", delay: 2500 },
+            { text: "[CHAMELEON] DPI confirmed. Engaging Matrix Fisher Morphing...", class: "c-amber", delay: 3500 },
+            { text: "[CHAMELEON] Traffic morphed to LogNormal(μ=6.8). Masquerading as HTTPS Video.", class: "c-green", delay: 4800 },
+            { text: "⚠️ ATTACK DETECTED: Node Interception Attempt on Route B.", class: "c-red", delay: 7000 },
+            { text: "[ROUTER] Chess Multipath Engine activated. Splitting payload into 3 fragments.", class: "c-amber", delay: 8200 },
+            { text: "[ROUTER] Fragment 1 -> TLS 1.3 | Fragment 2 -> QUIC | Fragment 3 -> obfs4", class: "c-cyan", delay: 9500 },
+            { text: "[P-ADIC] Non-Archimedean Quantum Layer holding stable.", class: "c-green", delay: 11000 },
+            { text: "✅ ALL THREATS NEUTRALIZED. ZERO DATA LOSS. ZERO DOWNTIME.", class: "c-green", delay: 12500 },
+            { text: "[OVERSEER] Waiting for next event...", class: "c-dim", delay: 14000 }
         ];
 
-        attacks.forEach(({d, c, m}) => {
+        let timeOffset = 0;
+        script.forEach(line => {
             setTimeout(() => {
                 const div = document.createElement('div');
-                div.style.color = c;
-                div.textContent = m;
-                body.appendChild(div);
-                body.scrollTop = body.scrollHeight;
-            }, d);
+                div.className = `term-line ${line.class}`;
+                div.innerHTML = `> ${line.text}`;
+                termOut.appendChild(div);
+                termOut.scrollTop = termOut.scrollHeight;
+            }, line.delay);
         });
-
-        setTimeout(() => { btn.disabled = false; btn.textContent = '▶ RE-RUN SIMULATION'; }, 19500);
-    }
     </script>
 </body>
+
 </html>
